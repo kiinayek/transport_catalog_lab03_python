@@ -66,3 +66,17 @@ def test_iteration_order(filled_catalog):
     ids2 = [r.id for r in filled_catalog]
     assert ids == ["00000001", "00000002", "00000003"]
     assert ids == ids2
+
+def test_category_index(filled_catalog):
+    assert filled_catalog.category_index == {
+        "автобус": {"00000001", "00000002"},
+        "трамвай": {"00000003"}
+    }
+
+def test_category_index_remove(filled_catalog):
+    filled_catalog.remove("00000001")
+    assert filled_catalog.category_index["автобус"] == {"00000002"}
+
+    filled_catalog.remove("00000002")
+    assert "автобус" not in filled_catalog.category_index
+    assert filled_catalog.find_by_category("автобус") == []

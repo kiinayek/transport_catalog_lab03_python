@@ -14,6 +14,7 @@ from .models import TransportRoute
 class RouteCatalog:
     def __init__(self):
         self.items = {}
+        self.category_index = {}
 
     def add(self, item):
         if not isinstance(item, TransportRoute):
@@ -21,6 +22,9 @@ class RouteCatalog:
         elif item.id in self.items:
             raise DuplicateIdError("Маршрут с таким id уже существует")
         self.items[item.id] = item
+        if item.category not in self.category_index:
+            self.category_index[item.category] = set()
+        self.category_index[item.category].add(item.id)
 
     def get(self, item_id):
         if item_id not in self.items:
@@ -30,14 +34,20 @@ class RouteCatalog:
     def remove(self, item_id):
         if item_id not in self.items:
             raise ObjectNotFoundError("Маршрут с таким id не найден")
+        
+        category = self.items[item_id].category
+        self.category_index[category].remove(item_id)
+        if len(self.category_index[category]) == 0:
+            del self.category_index[category]
+
         del self.items[item_id]
 
     def find_by_category(self, category):
+        ids = self.category_index.get(category, set())
         res = []
-        for route in self.items.values():
-            if route.category == category:
-                res.append(route)
-        return res 
+        for i in ids:
+            res.append(self.items[i])
+        return res
     
     def find_by_name(self, name):
         res = []
@@ -97,3 +107,4 @@ class RouteCatalog:
             raise CorruptedFileError("Некорректное содержимое файла") from e
 
         self.items = temp.items
+        self.category_index = temp.category_index
