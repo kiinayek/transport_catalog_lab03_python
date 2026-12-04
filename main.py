@@ -68,8 +68,14 @@ def print_routes(routes):
     for route in routes:
         print_route(route)
 
-def input_route():
-    route_id = input("ID: ").strip()
+def input_route(catalog):
+    route_id = input("ID (Enter — автоматическая генерация): ").strip()
+    if not route_id:
+        i = 1
+        while f"{i:08d}" in catalog:
+            i += 1
+        route_id = f"{i:08d}"
+
     name = input("Название: ").strip()
 
     print("Категории: метро, поезд, автобус, трамвай, паром, самолет")
@@ -151,8 +157,9 @@ def main():
                     print("Каталог загружен")
 
                 case "10":
-                    catalog.add(input_route())
-                    print("Маршрут успешно добавлен")
+                    route = input_route(catalog)
+                    catalog.add(route)
+                    print(f"Маршрут успешно добавлен. ID: {route.id}")
 
                 case "11":
                     count = 0
